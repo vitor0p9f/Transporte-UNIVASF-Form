@@ -1,14 +1,16 @@
 # Results — report scenarios (TOP)
 
-Generated on 2026-11-21 22:47 Hora oficial do Brasil · 5 scenarios · 5 runs.
+Generated on 2026-11-27 18:37 -03 · 5 scenarios · 5 runs.
 
-| scenario | instance | period | fleet | limit | heuristic | used | pax atendidos / total | pax não atendidos | % | rounds | exec (s) |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| 16 | p1_4_b | night_2 | [1;2;3;4;5;6;7;8;9;10;11;12] | 106 | TOP (Greedy OD) | 4/12 | 37/59 | 22 | 63% | 39 | 0.0 |
-| 19 | p1_4_r | afternoon_2 | [1;2;3;5;6;10;12] | 171 | TOP (Greedy OD) | 7/7 | 59/66 | 7 | 89% | 51 | 0.0 |
-| 32 | p1_3_h | morning_2 | [1;2;3;4;5;6;7;8;9;10;11;12] | 146 | TOP (Greedy OD) | 6/12 | 45/54 | 9 | 83% | 46 | 0.0 |
-| 65 | base | morning_1 | [1;2;3;4;5;6;7;8;9;10;11;12] | 120 | TOP (Greedy OD) | 8/12 | 196/198 | 2 | 99% | 58 | 0.1 |
-| 69 | base | night_1 | [1;2;3;4;5;6;7;8;9;10;11;12] | 120 | TOP (Greedy OD) | 9/12 | 158/158 | 0 | 100% | 53 | 0.1 |
+The costs are recomputed per bus from the final routes: fuel uses each bus's own km/L (the heterogeneous fleet of `fleet.csv`) and the driver the route hours, both priced by the scenario. Only routes that serve someone are charged, and the longest route is the longest one that served someone (shown as route/limit); the peak is that route's highest simultaneous occupancy over the capacity of the bus that drove it.
+
+| scenario | instance | period | fleet | limit | heuristic | used | pax atendidos / total | pax não atendidos | % | maior rota / limite (min) | pico / capacidade | custo operacional (R$) | custo por passageiro (R$) | rounds | exec (s) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 16 | p1_4_b | night_2 | [1;2;3;4;5;6;7;8;9;10;11;12] | 106 | TOP (Greedy OD) | 4/12 | 37/59 | 22 | 63% | 104/106 | 3/24 | 471.34 | 12.74 | 39 | 0.0 |
+| 19 | p1_4_r | afternoon_2 | [1;2;3;5;6;10;12] | 171 | TOP (Greedy OD) | 7/7 | 59/66 | 7 | 89% | 144/171 | 3/32 | 1103.48 | 18.70 | 51 | 0.0 |
+| 32 | p1_3_h | morning_2 | [1;2;3;4;5;6;7;8;9;10;11;12] | 146 | TOP (Greedy OD) | 6/12 | 45/54 | 9 | 83% | 139/146 | 5/24 | 767.99 | 17.07 | 46 | 0.0 |
+| 65 | base | morning_1 | [1;2;3;4;5;6;7;8;9;10;11;12] | 120 | TOP (Greedy OD) | 8/12 | 196/198 | 2 | 99% | 118/120 | 20/24 | 964.13 | 4.92 | 58 | 0.1 |
+| 69 | base | night_1 | [1;2;3;4;5;6;7;8;9;10;11;12] | 120 | TOP (Greedy OD) | 9/12 | 158/158 | 0 | 100% | 118/120 | 24/24 | 798.20 | 5.05 | 53 | 0.1 |
 
 ## Scenario 16 — p1_4_b / night_2
 

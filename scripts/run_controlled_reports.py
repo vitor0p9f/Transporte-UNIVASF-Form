@@ -20,7 +20,9 @@ Each regime runs two heuristics on the same fleet, allowed endpoints and demand:
   equivalent to minimising R$ per passenger; in the insertion stage it
   minimises R$ per extra passenger. Each bus pays fuel with its own km/L plus
   the driver, priced by the scenario;
-* **Clarke-Wright** -- the existing savings heuristic.
+* **Clarke-Wright** -- the savings heuristic, with the savings and the
+  tie-break of its selections measured in the same operating cost (fuel +
+  driver) under a single reference model;
 
 Both heuristics read the allowed endpoints from the scenario: any node of the
 ``origin`` column may start a route, and ``destination_labels`` constrains the
@@ -226,7 +228,7 @@ def row_cells(
     cost: reporting.OperationalCost,
 ) -> tuple[str, ...]:
     """One table row, in `TABLE_HEADER` order."""
-    metrics = reporting.run_metrics(scenario, data, plans, buses)
+    metrics = reporting.run_metrics(scenario, data, plans)
     time_cell = (
         f"{metrics.longest}/{metrics.limit}"
         if metrics.limit

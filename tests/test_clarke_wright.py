@@ -156,6 +156,21 @@ class TestRouteMeasures:
         assert route.distance_km == 3.0
         assert route.cost_brl == pytest.approx(3.0 * 2.0 + 30.0)
 
+    def test_update_cost_charges_the_driver_on_top_of_the_fuel(self):
+        # 3 km at R$2/km plus 30 min at R$60/h (R$1/min)
+        ctx = make_context(linear_data(), driver_hourly_rate=60.0)
+        route = _update_cost(Route(stops=[2, 4]), ctx)
+        assert route.cost_brl == pytest.approx(3.0 * 2.0 + 30 * 1.0)
+
+    def test_the_driver_hour_is_the_shared_top_formula(self):
+        from algorithms.top_univasf.cost import CostModel
+
+        model = bus_model(capacity=10, driver_hourly_rate=30.0)
+        prices = CostModel(diesel_price_per_liter=8.0, driver_hourly_rate=30.0)
+        assert model.route_cost(12.5, 40) == pytest.approx(
+            prices.route_cost(12.5, 40, km_per_liter=4.0)
+        )
+
     def test_best_direction_picks_the_shortest_without_restriction(self):
         ctx = make_context(linear_data(), restrictions="capacidade")
         assert _best_direction([5, 2], ctx) == [2, 5]
@@ -644,6 +659,18 @@ class TestPlansAndSummary:
         assert plans[0].served_pairs == ((2, 4, 1),)
         assert summary.unserved_passengers == 0
         assert summary.unserved_pairs == ()
+
+    def test_score_is_passengers_per_real(self):
+        ctx = make_context(
+            linear_data({(2, 4): 1}), capacity=10, driver_hourly_rate=60.0
+        )
+        route = _update_cost(Route(stops=[2, 4], load=2), ctx)
+        attendance = evaluate_attendance([route], ctx)
+
+        plans, _ = plans_and_summary([route], ctx, attendance, [self.make_bus(1)])
+
+        assert plans[0].served_passengers == 1
+        assert plans[0].score == pytest.approx(1 / route.cost_brl)
 
     def test_fleet_ids_follow_the_route_order(self):
         ctx = make_context(linear_data({(2, 4): 1, (3, 5): 1}), capacity=10)

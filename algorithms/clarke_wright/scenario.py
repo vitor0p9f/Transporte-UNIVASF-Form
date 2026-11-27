@@ -62,8 +62,9 @@ def reference_model(
 
     Picks the fleet bus with the effective capacity (the criterion CW always
     used); when no bus matches, the smallest one. Without a declared fleet it
-    returns a generic model. The report's operating cost uses this same model
-    for TOP and for CW, so the values are comparable.
+    returns a generic model. The report's operating cost uses this same
+    formula -- fuel with the bus's autonomy plus the driver hour -- for TOP and
+    for CW, so the values are comparable.
     """
     buses = _scenario_fleet(scenario)
     if not buses:
@@ -98,8 +99,11 @@ def scenario_context(
     """Turn a scenario (instance, permitted endpoints, fleet, limits) into a context.
 
     Every explicit parameter wins over what the scenario defines; it is the
-    same path the CLI walks, exposed so `main.py` can run both heuristics with
-    exactly the same limits.
+    same path the CLI walks, so the report runners hand the heuristics exactly
+    the same limits.
+
+    `diesel` and `driver_hourly_rate` price the route; when omitted they come
+    from the scenario's `diesel_price_per_liter` and `driver_hourly_rate`.
 
     `max_routes` is the vehicle cap; when omitted, it is the size of the
     scenario fleet (None only when no fleet is declared).
@@ -236,6 +240,10 @@ def plans_and_summary(
     routes beyond the fleet size, but on a direct call to
     `clarke_wright_ovrp` without that cap the extras still get sequential ids
     after the highest one.
+
+    `score` is passengers per real: the same operating cost the heuristic
+    optimised (fuel + driver) under the scenario's reference model, which is
+    what the report's per-bus "pax/R$" column shows for both heuristics.
     """
     ids = [bus.id for bus in (buses or [])]
     next_id = (max(ids) + 1) if ids else 1
@@ -258,7 +266,7 @@ def plans_and_summary(
                 travel_time_minutes=route.time_minutes,
                 peak_load=route.peak_load,
                 score=(
-                    route.passengers / route.time_minutes if route.time_minutes else 0.0
+                    route.passengers / route.cost_brl if route.cost_brl else 0.0
                 ),
                 served_pairs=tuple(route.pairs),
             )

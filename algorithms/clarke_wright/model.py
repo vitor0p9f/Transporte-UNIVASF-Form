@@ -62,6 +62,7 @@ class BusModel:
 
     @property
     def cost_per_km(self) -> float:
+        """Fuel cost of one kilometre; the driver is paid by the route minute."""
         return self.diesel_price / self.km_per_liter
 
     def route_cost(self, distance_km: float, time_minutes: int | float) -> float:

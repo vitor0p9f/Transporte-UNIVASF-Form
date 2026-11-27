@@ -150,13 +150,19 @@ def compute_savings_ovrp(
     Compared to the CVRP it drops the c(i, depot) term, because the vehicle does
     not return to the depot after visiting i.
 
+    Every ``c`` is a route cost in BRL -- fuel with the vehicle's own km per
+    litre plus the driver for the minutes driven -- not a distance. The formula
+    is the paper's; only the measure it is applied to changed, so ``lambda``
+    keeps its role of shaping the joining arc while the savings stay in the same
+    unit as the objective function.
+
     With endpoint filters, use complete singleton costs minus the merged cost
     and the lambda adjustment on the joining arc. The formula above is
     recovered for a single depot with no destination filter.
 
     Args:
         stops: list of stops (the depot is not one of them)
-        ctx: distance matrix + depot
+        ctx: distance/time matrices, depot and cost model
         lam: shape parameter, lambda in [0.1, 2.0]
     """
     savings = []

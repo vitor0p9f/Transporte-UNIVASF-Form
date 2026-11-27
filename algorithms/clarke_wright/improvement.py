@@ -33,7 +33,7 @@ def _try_move(
 
     A move that would carry fewer passengers is rejected: the selection
     criterion of the heuristic is the attendance, so the local search may
-    never lose passengers to gain distance.
+    never lose passengers to gain cost.
     """
     new_a = _best_direction(new_a, ctx, routes[a].origin, routes[a].destination)
     new_b = _best_direction(new_b, ctx, routes[b].origin, routes[b].destination)
@@ -87,9 +87,10 @@ def _two_opt_route(route: Route, ctx: Context) -> Route:
 
     Applies CW-2 (best direction) after every improvement.
 
-    The load does not change, but the time can: with the constraint active, a
-    candidate that breaks the limit is dropped (a shorter distance does not
-    guarantee a shorter time).
+    The load does not change, but the cost can: a segment reversal changes both
+    the fuel and the minutes the driver is paid for, so the candidates are
+    compared by the operating cost (fuel + driver). With the time constraint
+    active, a candidate that breaks the limit is dropped before the comparison.
     """
     stops = list(route.stops)
     origin = route.origin

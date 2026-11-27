@@ -67,6 +67,19 @@ def test_scenario_uses_both_origins_and_both_destinations(monkeypatch):
     assert_plan_geometry(plans, data, {1, 6}, {3, 6}, 100, 1)
 
 
+def test_scenario_prices_the_driver(monkeypatch):
+    data = line_data({(2, 3): 1})
+    scenario = synthetic_scenario(monkeypatch, data, driver_hourly_rate="45.0")
+    _, routes, ctx, _, _ = fast_solve(scenario)
+
+    assert ctx.bus_model.driver_hourly_rate == pytest.approx(45.0)
+    assert routes
+    for route in routes:
+        fuel = route.distance_km * ctx.bus_model.cost_per_km
+        driver = route.time_minutes / 60 * 45.0
+        assert route.cost_brl == pytest.approx(fuel + driver)
+
+
 def test_a_single_allowed_destination_is_really_visited(monkeypatch):
     data = line_data({(2, 6): 1})
     scenario = synthetic_scenario(monkeypatch, data, origins="1", destinations="6")
